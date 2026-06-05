@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/csv"
 	"fmt"
 	"os"
 	"strings"
@@ -37,7 +36,7 @@ func main() {
 	args := os.Args[1:]
 	var queryParts []string
 	var fieldsFlag string
-	var csvFlag, listFields bool
+	var tsvFlag, listFields bool
 
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
@@ -46,15 +45,15 @@ func main() {
 				fieldsFlag = args[i+1]
 				i++
 			}
-		case "--csv":
-			csvFlag = true
+		case "--tsv":
+			tsvFlag = true
 		case "-list-fields":
 			listFields = true
 		case "-h", "--help":
 			fmt.Fprintf(os.Stderr, "Usage: %s [flags] <scryfall query>\n", os.Args[0])
 			fmt.Fprintf(os.Stderr, "\nFlags:\n")
 			fmt.Fprintf(os.Stderr, "  -f fields    comma-separated list of fields to display\n")
-			fmt.Fprintf(os.Stderr, "  --csv        output as CSV instead of table\n")
+			fmt.Fprintf(os.Stderr, "  --tsv        output as TSV instead of table\n")
 			fmt.Fprintf(os.Stderr, "  -list-fields list all available fields and exit\n")
 			os.Exit(0)
 		default:
@@ -102,7 +101,7 @@ func main() {
 		return
 	}
 
-	printCards(cards, fields, csvFlag)
+	printCards(cards, fields, tsvFlag)
 }
 
 func printAvailableFields() {
@@ -124,15 +123,14 @@ func printAvailableFields() {
 	}
 }
 
-func printCards(cards []Card, fields []string, asCSV bool) {
+func printCards(cards []Card, fields []string, asTSV bool) {
 	labels := make([]string, len(fields))
 	for i, f := range fields {
 		labels[i] = strings.ToUpper(strings.ReplaceAll(f, "_", " "))
 	}
 
-	if asCSV {
-		w := csv.NewWriter(os.Stdout)
-		w.Write(labels)
+	if asTSV {
+		fmt.Println(strings.Join(labels, "\t"))
 		for _, card := range cards {
 			row := make([]string, len(fields))
 			for j, field := range fields {
@@ -141,11 +139,10 @@ func printCards(cards []Card, fields []string, asCSV bool) {
 				if value == "" {
 					value = "-"
 				}
-				row[j] = value
+				row[j] = strings.ReplaceAll(value, "\n", "\\n")
 			}
-			w.Write(row)
+			fmt.Println(strings.Join(row, "\t"))
 		}
-		w.Flush()
 		return
 	}
 

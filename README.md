@@ -49,16 +49,16 @@ By default, results are displayed in a formatted table that respects your termin
 └───────────────────┴───────────┴─────────────────┴───────┴───────────┘
 ```
 
-Use `--csv` for CSV output (useful for piping to other tools):
+Use `--tsv` for TSV output (useful for piping to other tools). Newlines in fields are escaped to literal `\n` to preserve line structure without breaking TSV formatting:
 
 ```bash
-scrycli --csv "t:creature cmc<=2 c:g"
+scrycli --tsv "t:creature cmc<=2 c:g"
 ```
 
 ```
-NAME,MANA COST,TYPE LINE,POWER,TOUGHNESS
-Aberrant,{X}{1}{G},Creature — Tyranid Mutant,0,0
-Bear Cub,{1}{G},Creature — Bear,2,2
+NAME	MANA COST	TYPE LINE	POWER	TOUGHNESS
+Aberrant	{X}{1}{G}	Creature — Tyranid Mutant	0	0
+Bear Cub	{1}{G}	Creature — Bear	2	2
 ...
 ```
 
@@ -107,7 +107,7 @@ Run `scrycli -list-fields` to see all available fields:
 | Flag           | Description                              |
 |----------------|------------------------------------------|
 | `-f`           | Comma-separated list of fields to show   |
-| `--csv`        | Output as CSV instead of table           |
+| `--tsv`        | Output as TSV instead of table           |
 | `-list-fields` | List all available fields and exit       |
 | `-h`           | Show help                                |
 
@@ -117,8 +117,8 @@ Run `scrycli -list-fields` to see all available fields:
 # Get card names and prices for a commander deck search
 scrycli -f "name,price_usd" "t:legendary c:w c:u"
 
-# Export all green 1-drops to CSV
-scrycli --csv -f "name,mana_cost,type_line,power,toughness,oracle_text" "cmc=1 c:g" > greendrops.csv
+# Export all green 1-drops to TSV
+scrycli --tsv -f "name,mana_cost,type_line,power,toughness,oracle_text" "cmc=1 c:g" > greendrops.tsv
 
 # Find all cards with a specific keyword
 scrycli "keyword:flying t:creature"

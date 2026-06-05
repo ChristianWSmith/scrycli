@@ -273,7 +273,7 @@ func TestDefaultFields(t *testing.T) {
 	}
 }
 
-func TestPrintCardsCSV(t *testing.T) {
+func TestPrintCardsTSV(t *testing.T) {
 	server := newMockServer(mockCreaturesResponse, http.StatusOK)
 	defer server.Close()
 
@@ -307,7 +307,7 @@ func TestPrintCardsCSV(t *testing.T) {
 		t.Fatalf("expected 3 lines (header + 2 cards), got %d", len(lines))
 	}
 
-	if lines[0] != "NAME,MANA COST,POWER,TOUGHNESS" {
+	if lines[0] != "NAME\tMANA COST\tPOWER\tTOUGHNESS" {
 		t.Errorf("unexpected header: %q", lines[0])
 	}
 
@@ -320,7 +320,7 @@ func TestPrintCardsCSV(t *testing.T) {
 	}
 }
 
-func TestPrintCardsCSVWithMultiline(t *testing.T) {
+func TestPrintCardsTSVWithMultiline(t *testing.T) {
 	server := newMockServer(mockBirdsResponse, http.StatusOK)
 	defer server.Close()
 
@@ -353,8 +353,12 @@ func TestPrintCardsCSVWithMultiline(t *testing.T) {
 		t.Errorf("expected output to contain 'Birds of Paradise', got %q", output)
 	}
 
-	if !strings.Contains(output, "Flying") {
-		t.Errorf("expected output to contain 'Flying', got %q", output)
+	if !strings.Contains(output, "Flying\\n{T}") {
+		t.Errorf("expected output to contain literal '\\n' in oracle text, got %q", output)
+	}
+
+	if strings.Contains(output, "\n") && strings.Count(output, "\n") > 2 {
+		t.Errorf("expected only header and one data line (no real newlines in data), got %q", output)
 	}
 }
 
