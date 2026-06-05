@@ -1,0 +1,2 @@
+# scrycli
+Scryfall CLI
